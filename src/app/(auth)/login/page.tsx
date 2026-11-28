@@ -8,7 +8,8 @@
 import * as React from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Store, Loader2, CheckCircle2 } from 'lucide-react'
+import Image from 'next/image'
+import { Loader2, CheckCircle2, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -40,6 +41,8 @@ function LoginForm() {
   const justReset = searchParams.get('reset') === '1'
   const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState('')
+  /** Server-side lockout countdown in seconds (UX only; enforcement is server-side). */
+  const [lockoutSeconds, setLockoutSeconds] = React.useState(0)
   const [formData, setFormData] = React.useState(() => ({
     email: searchParams.get('email') ?? '',
     password: '',
@@ -53,8 +56,27 @@ function LoginForm() {
     }
   }, [router])
 
+  // Countdown timer: ticks down the lockout, clears the error at 0.
+  React.useEffect(() => {
+    if (lockoutSeconds <= 0) return
+    const id = setInterval(() => {
+      setLockoutSeconds((s) => {
+        if (s <= 1) {
+          clearInterval(id)
+          setError('')
+          return 0
+        }
+        return s - 1
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [lockoutSeconds])
+
+  const isLocked = lockoutSeconds > 0
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLocked) return
     setIsLoading(true)
     setError('')
 
@@ -65,7 +87,7 @@ function LoginForm() {
       })
 
       const token = response.data.access_token || response.data.token
-      
+
       if (token) {
         // Clear any stale session state (previous user's kyc_status, old token, etc.)
         // before storing the new credentials — prevents cached KYC status from a
@@ -83,6 +105,14 @@ function LoginForm() {
         setIsLoading(false)
       }
     } catch (err: any) {
+      const data = err.response?.data
+      // Backend attaches retryAfterSeconds when the account is locked out.
+      if (typeof data?.retryAfterSeconds === 'number' && data.retryAfterSeconds > 0) {
+        setLockoutSeconds(data.retryAfterSeconds)
+      } else if (err.response?.status === 429) {
+        const retryHeader = Number(err.response?.headers?.['retry-after'])
+        setLockoutSeconds(retryHeader > 0 ? retryHeader : 60)
+      }
       setError(getFriendlyError(err, 'Incorrect email or password.'))
       setIsLoading(false)
     }
@@ -97,10 +127,24 @@ function LoginForm() {
 
       <Card className="w-full max-w-md relative z-10 shadow-2xl border-primary/10">
         <CardHeader className="space-y-1 text-center">
-          <div className="flex justify-center mb-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-              <Store className="h-8 w-8" />
-            </div>
+          {/* ── Quzaurban logo ── */}
+          <div className="flex justify-center mb-5">
+            <Image
+              src="/brand/QU_logo_light_mode.svg"
+              alt="Quzaurban"
+              width={120}
+              height={48}
+              className="block dark:hidden h-12 w-auto"
+              priority
+            />
+            <Image
+              src="/brand/QU_logo_dark_mode.svg"
+              alt="Quzaurban"
+              width={120}
+              height={48}
+              className="hidden dark:block h-12 w-auto"
+              priority
+            />
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Welcome Back</CardTitle>
           <CardDescription>Sign in to manage your shop</CardDescription>
@@ -122,11 +166,11 @@ function LoginForm() {
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className={cn(error && "border-red-500")}
+                className={cn(error && !isLocked && 'border-red-500')}
                 required
                 autoComplete="email"
                 autoFocus={!justReset || !formData.email}
-                disabled={isLoading}
+                disabled={isLoading || isLocked}
               />
             </div>
 
@@ -145,26 +189,49 @@ function LoginForm() {
                 autoComplete="current-password"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className={cn(error && "border-red-500")}
+                className={cn(error && !isLocked && 'border-red-500')}
                 required
                 autoFocus={justReset && !!formData.email}
-                disabled={isLoading}
+                disabled={isLoading || isLocked}
               />
             </div>
 
             {error && (
-              <div className="rounded-md bg-red-500/10 p-3 text-sm text-red-500">
-                {error}
+              <div
+                role="alert"
+                className={cn(
+                  'rounded-md p-3 text-sm flex items-start gap-2',
+                  isLocked
+                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                    : 'bg-red-500/10 text-red-500',
+                )}
+              >
+                {isLocked && <Clock className="h-4 w-4 mt-0.5 flex-shrink-0" aria-hidden="true" />}
+                <div>
+                  <p>{error}</p>
+                  {isLocked && (
+                    <p className="mt-1 font-semibold tabular-nums">
+                      Retry in {lockoutSeconds >= 60
+                        ? `${Math.floor(lockoutSeconds / 60)} min ${lockoutSeconds % 60} sec`
+                        : `${lockoutSeconds} sec`}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
           </CardContent>
 
           <CardFooter className="flex flex-col space-y-4">
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full" disabled={isLoading || isLocked}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Signing in...
+                </>
+              ) : isLocked ? (
+                <>
+                  <Clock className="mr-2 h-4 w-4" />
+                  Locked — {lockoutSeconds}s
                 </>
               ) : (
                 'Sign In'
