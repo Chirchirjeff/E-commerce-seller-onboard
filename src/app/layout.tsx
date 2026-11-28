@@ -12,8 +12,16 @@ import { Providers } from './providers'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Seller Onboarding - Multivendor Ecommerce',
-  description: 'Manage your shop, products, and analytics',
+  title: {
+    default: 'Quzaurban Seller Hub',
+    template: '%s | Quzaurban Seller Hub',
+  },
+  description: 'Manage your Quzaurban shop — products, orders, analytics and payouts in one place.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://sellers.quzaurban.com'),
+  icons: {
+    icon: '/icon.png',
+    apple: '/apple-icon.png',
+  },
 }
 
 export default function RootLayout({

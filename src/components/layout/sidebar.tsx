@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
@@ -48,9 +49,23 @@ export function Sidebar({ onClose }: SidebarProps) {
     <div className="flex h-full flex-col">
       {/* Close button - mobile only */}
       <div className="flex h-16 items-center justify-between border-b px-4 lg:hidden">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <Store className="h-5 w-5 text-primary" />
-          <span>SellerHub</span>
+        <Link href="/" className="flex items-center" aria-label="Quzaurban Seller Hub">
+          <Image
+            src="/brand/QU_navbar_light_mode_black_wheels_128w.png"
+            alt="Quzaurban"
+            width={110}
+            height={32}
+            className="block dark:hidden h-8 w-auto"
+            priority
+          />
+          <Image
+            src="/brand/QU_navbar_dark_mode_white_wheels_128w.png"
+            alt="Quzaurban"
+            width={110}
+            height={32}
+            className="hidden dark:block h-8 w-auto"
+            priority
+          />
         </Link>
         <Button variant="ghost" size="icon" onClick={onClose}>
           <X className="h-5 w-5" />
@@ -59,9 +74,23 @@ export function Sidebar({ onClose }: SidebarProps) {
 
       {/* Logo - desktop only */}
       <div className="hidden h-16 items-center border-b px-4 lg:flex">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <Store className="h-5 w-5 text-primary" />
-          <span>SellerHub</span>
+        <Link href="/" className="flex items-center" aria-label="Quzaurban Seller Hub">
+          <Image
+            src="/brand/QU_navbar_light_mode_black_wheels_128w.png"
+            alt="Quzaurban"
+            width={110}
+            height={32}
+            className="block dark:hidden h-8 w-auto"
+            priority
+          />
+          <Image
+            src="/brand/QU_navbar_dark_mode_white_wheels_128w.png"
+            alt="Quzaurban"
+            width={110}
+            height={32}
+            className="hidden dark:block h-8 w-auto"
+            priority
+          />
         </Link>
       </div>
 
