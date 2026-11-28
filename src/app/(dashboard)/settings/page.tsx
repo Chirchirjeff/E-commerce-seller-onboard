@@ -348,7 +348,7 @@ function AccountTab() {
 
           <p className="mt-4 rounded-lg bg-muted/60 px-3 py-2.5 text-xs text-muted-foreground">
             To change a verified business detail, use <span className="font-medium text-foreground">Request change</span> under
-            Business details above. The Quza team reviews each request and emails you the outcome.
+            Business details above. The Quzaurban team reviews each request and emails you the outcome.
           </p>
         </CardContent>
       </Card>

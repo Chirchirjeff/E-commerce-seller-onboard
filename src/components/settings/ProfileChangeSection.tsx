@@ -6,7 +6,7 @@
  *
  *   • Email  → code sent to the NEW address, old address notified.
  *   • Phone  → code sent to the current login email (step-up check).
- *   • Legal name / business name / address / tax PIN → reviewed by a Quza admin.
+ *   • Legal name / business name / address / tax PIN → reviewed by a Quzaurban admin.
  *
  * Every change needs the current password and a reason, and is recorded with
  * a reference number the seller can quote to support.
@@ -223,7 +223,7 @@ export function ProfileChangeSection({ memberSince, onChanged }: { memberSince?:
 
       <Card>
         <CardHeader className="pb-4">
-          <SectionTitle icon={Building2} title="Business details" subtitle="These were verified during KYC, so every change is reviewed by the Quza team before it takes effect." />
+          <SectionTitle icon={Building2} title="Business details" subtitle="These were verified during KYC, so every change is reviewed by the Quzaurban team before it takes effect." />
         </CardHeader>
         <CardContent>
           {!kycVerified && (
@@ -519,7 +519,7 @@ function ChangeDialog({
               <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0" />
               <div>
                 {isReview ? (
-                  <p>Your request was sent to the Quza team. We&apos;ll email you when it&apos;s reviewed — usually within 1–2 business days.</p>
+                  <p>Your request was sent to the Quzaurban team. We&apos;ll email you when it&apos;s reviewed — usually within 1–2 business days.</p>
                 ) : (
                   <p>Your {field.label.toLowerCase()} is now <span className="font-semibold">{request.newValue}</span>.</p>
                 )}
@@ -653,7 +653,7 @@ function StatusBadge({ status }: { status: Status }) {
 function ChannelHint({ channel }: { channel: Channel }) {
   const review = channel === 'ADMIN_REVIEW'
   return (
-    <span className="hidden items-center gap-1 text-xs text-muted-foreground md:inline-flex" title={review ? 'Reviewed by the Quza team' : 'Confirmed with a one-time code'}>
+    <span className="hidden items-center gap-1 text-xs text-muted-foreground md:inline-flex" title={review ? 'Reviewed by the Quzaurban team' : 'Confirmed with a one-time code'}>
       {review ? <ShieldCheck className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
       {review ? 'Reviewed' : 'Code'}
     </span>

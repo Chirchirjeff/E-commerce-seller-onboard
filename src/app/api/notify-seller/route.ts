@@ -130,7 +130,7 @@ function buildHtml(p: NotifyPayload, orderUrl: string): string {
     <!-- Footer -->
     <div style="padding:16px 32px;border-top:1px solid #e2e8f0;background:#f8fafc">
       <p style="margin:0;font-size:12px;color:#94a3b8">
-        This notification was sent because you are a verified seller on Quza.
+        This notification was sent because you are a verified seller on Quzaurban.
         Manage your notification preferences in your seller dashboard settings.
       </p>
     </div>

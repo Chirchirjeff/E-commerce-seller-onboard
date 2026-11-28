@@ -30,9 +30,9 @@ import { AuthRedirect } from '@/components/landing/auth-redirect'
 import { DashboardPreview } from '@/components/landing/dashboard-preview'
 
 export const metadata: Metadata = {
-  title: 'Sell on Quza — SellerHub',
+  title: 'Sell on Quzaurban — SellerHub',
   description:
-    'Open your shop on Quza, get verified, and sell to customers across Kenya with M-Pesa payments, order tracking and sales analytics.',
+    'Open your shop on Quzaurban, get verified, and sell to customers across Kenya with M-Pesa payments, order tracking and sales analytics.',
 }
 
 const highlights = [
@@ -137,7 +137,7 @@ export default function LandingPage() {
               </span>
 
               <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-                Your shop on Quza,{' '}
+                Your shop on Quzaurban,{' '}
                 <span className="bg-gradient-to-r from-primary via-primary to-primary/60 bg-clip-text text-transparent">
                   open in minutes.
                 </span>
@@ -337,7 +337,7 @@ export default function LandingPage() {
             <div className="relative">
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Ready to open your shop?</h2>
               <p className="mx-auto mt-4 max-w-xl text-lg opacity-90">
-                Join Quza today and start reaching customers who are ready to buy.
+                Join Quzaurban today and start reaching customers who are ready to buy.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button asChild size="lg" variant="secondary" className="group h-12 w-full rounded-full px-7 text-base sm:w-auto">
@@ -366,7 +366,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <Store className="h-4 w-4 text-primary" />
             <span className="font-semibold text-foreground">SellerHub</span>
-            <span>by Quza · © {new Date().getFullYear()}</span>
+            <span>by Quzaurban · © {new Date().getFullYear()}</span>
           </div>
           <div className="flex items-center gap-5">
             <a href="#features" className="hover:text-foreground">Features</a>
