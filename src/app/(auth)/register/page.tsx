@@ -8,7 +8,8 @@
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Store, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import Image from 'next/image'
+import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -127,9 +128,22 @@ export default function RegisterPage() {
       <Card className="w-full max-w-md relative z-10 shadow-2xl border-primary/10">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-              <Store className="h-8 w-8" />
-            </div>
+            <Image
+              src="/brand/QU_logo_light_mode.svg"
+              alt="Quzaurban"
+              width={120}
+              height={48}
+              className="block dark:hidden h-12 w-auto"
+              priority
+            />
+            <Image
+              src="/brand/QU_logo_dark_mode.svg"
+              alt="Quzaurban"
+              width={120}
+              height={48}
+              className="hidden dark:block h-12 w-auto"
+              priority
+            />
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Create Account</CardTitle>
           <CardDescription>

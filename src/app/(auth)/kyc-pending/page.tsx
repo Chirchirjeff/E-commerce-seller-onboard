@@ -4,6 +4,7 @@
 
 'use client'
 
+import Image from 'next/image'
 import { Clock, Mail } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { KYCGuard } from '@/components/auth/KYCGuard'
@@ -13,9 +14,22 @@ function KYCPendingContent() {
     <Card className="shadow-2xl border-primary/10">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-yellow-500/10 text-yellow-500 ring-1 ring-yellow-500/20">
-            <Clock className="h-8 w-8 animate-pulse" />
-          </div>
+          <Image
+            src="/brand/QU_logo_light_mode.svg"
+            alt="Quzaurban"
+            width={120}
+            height={48}
+            className="block dark:hidden h-12 w-auto"
+            priority
+          />
+          <Image
+            src="/brand/QU_logo_dark_mode.svg"
+            alt="Quzaurban"
+            width={120}
+            height={48}
+            className="hidden dark:block h-12 w-auto"
+            priority
+          />
         </div>
         <CardTitle className="text-2xl font-bold tracking-tight">Verification Pending</CardTitle>
         <CardDescription>

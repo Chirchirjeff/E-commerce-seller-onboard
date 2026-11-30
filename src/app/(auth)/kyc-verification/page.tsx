@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Upload, Loader2, AlertCircle, Store } from 'lucide-react'
+import Image from 'next/image'
+import { Upload, Loader2, AlertCircle } from 'lucide-react'
 import { apiClient, getFriendlyError } from '@/lib/api-client'
 import { KYCGuard } from '@/components/auth/KYCGuard'
 import { PhoneInput, validateKenyanPhone } from '@/components/ui/phone-input'
@@ -66,10 +67,23 @@ function KYCVerificationForm() {
     <Card className="shadow-2xl border-primary/10">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-            <Store className="h-8 w-8" />
+            <Image
+              src="/brand/QU_logo_light_mode.svg"
+              alt="Quzaurban"
+              width={120}
+              height={48}
+              className="block dark:hidden h-12 w-auto"
+              priority
+            />
+            <Image
+              src="/brand/QU_logo_dark_mode.svg"
+              alt="Quzaurban"
+              width={120}
+              height={48}
+              className="hidden dark:block h-12 w-auto"
+              priority
+            />
           </div>
-        </div>
         <CardTitle className="text-2xl font-bold tracking-tight">Seller Verification</CardTitle>
         <CardDescription>
           Please verify your identity and business details before you can start selling.

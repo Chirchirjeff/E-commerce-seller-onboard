@@ -4,6 +4,7 @@
 
 'use client'
 
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,9 +18,22 @@ function KYCRejectedContent() {
     <Card className="shadow-2xl border-destructive/20">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/20">
-            <AlertCircle className="h-8 w-8" />
-          </div>
+          <Image
+            src="/brand/QU_logo_light_mode.svg"
+            alt="Quzaurban"
+            width={120}
+            height={48}
+            className="block dark:hidden h-12 w-auto"
+            priority
+          />
+          <Image
+            src="/brand/QU_logo_dark_mode.svg"
+            alt="Quzaurban"
+            width={120}
+            height={48}
+            className="hidden dark:block h-12 w-auto"
+            priority
+          />
         </div>
         <CardTitle className="text-2xl font-bold tracking-tight text-destructive">
           Verification Rejected

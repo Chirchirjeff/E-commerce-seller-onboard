@@ -17,7 +17,8 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2, Store } from 'lucide-react'
+import Image from 'next/image'
+import { Loader2 } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 
 export default function VerifyPage() {
@@ -84,8 +85,23 @@ export default function VerifyPage() {
 
   return (
     <div className="flex flex-col items-center justify-center gap-4">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-        <Store className="h-8 w-8" />
+      <div className="flex justify-center">
+        <Image
+          src="/brand/QU_logo_light_mode.svg"
+          alt="Quzaurban"
+          width={120}
+          height={48}
+          className="block dark:hidden h-12 w-auto"
+          priority
+        />
+        <Image
+          src="/brand/QU_logo_dark_mode.svg"
+          alt="Quzaurban"
+          width={120}
+          height={48}
+          className="hidden dark:block h-12 w-auto"
+          priority
+        />
       </div>
       <div className="flex items-center gap-3 text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin text-primary" />
