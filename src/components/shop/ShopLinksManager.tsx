@@ -30,6 +30,24 @@ import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton'
 // common origin uniquely identifies the seller's shop.
 const BUYER_WEBAPP_URL = process.env.NEXT_PUBLIC_WEBAPP_URL || 'http://localhost:3000'
 
+/**
+ * Append UTM params to a shop link so visits from shared links are
+ * attributable in analytics. Without utm_source the storefront tracking
+ * records nothing, which is why shared links showed no data.
+ */
+function withUtm(base: string, source: string, medium = 'social') {
+  const params = new URLSearchParams({
+    utm_source: source,
+    utm_medium: medium,
+    utm_campaign: 'seller_share',
+  })
+  return `${base}?${params.toString()}`
+}
+
+function shopLinkUrl(token: string) {
+  return `${BUYER_WEBAPP_URL}/${token}`
+}
+
 export default function ShopLinksManager() {
   const { data: shop } = useShop()
   const {
@@ -57,13 +75,14 @@ export default function ShopLinksManager() {
 
   const handleCopyLink = (token: string, type: 'token' | 'username' = 'token') => {
     let url: string
-    
+
     if (type === 'token') {
-      // Direct token-based link to buyer webapp storefront
-      url = `${BUYER_WEBAPP_URL}/${token}`
+      // Direct token-based link to buyer webapp storefront, tagged so the
+      // visit is attributed to the seller's share.
+      url = withUtm(shopLinkUrl(token), 'seller_share')
     } else {
       // Use shop slug for username-based link
-      url = `${BUYER_WEBAPP_URL}/${shop?.slug || token}`
+      url = withUtm(`${BUYER_WEBAPP_URL}/${shop?.slug || token}`, 'seller_share')
     }
     
     navigator.clipboard.writeText(url)
@@ -180,9 +199,7 @@ export default function ShopLinksManager() {
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-muted-foreground mb-1">Your shop link:</p>
                   <code className="text-sm font-mono bg-muted p-2 rounded block truncate">
-                    {(() => {
-                      return `${BUYER_WEBAPP_URL}/${link.token}`
-                    })()}
+                    {withUtm(shopLinkUrl(link.token), 'seller_share')}
                   </code>
                   <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                     <span>{link.clickCount} clicks</span>
@@ -195,6 +212,19 @@ export default function ShopLinksManager() {
                 </div>
 
                 <div className="flex items-center gap-1 flex-shrink-0">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `${shop?.name ? `Check out ${shop.name} on Quza! ` : ''}` +
+                        withUtm(shopLinkUrl(link.token), 'whatsapp'),
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center h-9 px-3 rounded-md bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition-colors"
+                    title="Share on WhatsApp (tracked as utm_source=whatsapp)"
+                  >
+                    WhatsApp
+                  </a>
+
                   <Button
                     size="sm"
                     onClick={() => handleCopyLink(link.token, 'token')}
