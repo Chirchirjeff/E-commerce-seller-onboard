@@ -5,14 +5,29 @@ import { Button } from '@/components/ui/button'
 import { Upload, X, Loader2 } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { CoverPhotoPreview } from '@/components/shop/cover-photo-preview'
+import {
+  validateImageFile,
+  MAX_IMAGE_BYTES,
+  IMAGE_FORMAT_LABEL,
+  ALLOWED_IMAGE_TYPES,
+} from '@/lib/upload-validation'
 
 interface ImageUploadFieldProps {
   label: string
   value?: string
   onChange: (url: string) => void
   disabled?: boolean
-  maxSize?: number // in bytes, default 5MB
-  acceptedFormats?: string[] // default: ['image/jpeg', 'image/png', 'image/webp']
+  /**
+   * Maximum file size in bytes.
+   * Defaults to MAX_IMAGE_BYTES (8 MB) — matches the backend SIZE_LIMITS.IMAGE
+   * cap so the client rejects oversized files before the network round-trip.
+   */
+  maxSize?: number
+  /**
+   * Accepted MIME types for the file input's `accept` attribute and
+   * client-side type check.  Defaults to the full ALLOWED_IMAGE_TYPES set.
+   */
+  acceptedFormats?: string[]
   /** Optional helper text shown under the field (e.g. recommended dimensions). */
   description?: React.ReactNode
   /** 'square' (default) thumbnail, or 'cover' — a 4:1 banner preview matching the storefront. */
@@ -24,8 +39,8 @@ export default function ImageUploadField({
   value,
   onChange,
   disabled = false,
-  maxSize = 5 * 1024 * 1024, // 5MB default
-  acceptedFormats = ['image/jpeg', 'image/png', 'image/webp'],
+  maxSize = MAX_IMAGE_BYTES,
+  acceptedFormats = [...ALLOWED_IMAGE_TYPES],
   description,
   previewVariant = 'square',
 }: ImageUploadFieldProps) {
@@ -35,13 +50,10 @@ export default function ImageUploadField({
   const [preview, setPreview] = useState(value)
 
   const uploadFile = async (file: File): Promise<string> => {
-    if (!acceptedFormats.includes(file.type)) {
-      throw new Error(`File type not accepted. Allowed: ${acceptedFormats.join(', ')}`)
-    }
-
-    if (file.size > maxSize) {
-      throw new Error(`File size exceeds ${Math.round(maxSize / 1024 / 1024)}MB limit`)
-    }
+    // Client-side guard: catches wrong type and oversized files instantly
+    // without a network round-trip.  The server re-validates everything.
+    const validationError = validateImageFile(file, maxSize)
+    if (validationError) throw new Error(validationError.message)
 
     const form = new FormData()
     form.append('files', file)
@@ -72,7 +84,7 @@ export default function ImageUploadField({
       setPreview(value)
     } finally {
       setUploading(false)
-      // Reset the input
+      // Reset so the same file can be re-selected after an error
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
@@ -82,6 +94,16 @@ export default function ImageUploadField({
     onChange('')
     setError(null)
   }
+
+  const limitMb = Math.round(maxSize / 1024 / 1024)
+  // Build the `accept` string from the prop — always include common extensions
+  // for HEIC so iOS file pickers show the option.
+  const acceptAttr = [
+    ...acceptedFormats,
+    ...(acceptedFormats.some((t) => t.includes('heic') || t.includes('heif'))
+      ? ['.heic', '.heif']
+      : []),
+  ].join(',')
 
   return (
     <div className="space-y-2">
@@ -106,10 +128,9 @@ export default function ImageUploadField({
 
         {preview && previewVariant === 'square' && (
           <div className="relative h-32 w-32 rounded-lg border overflow-hidden bg-muted">
-            {/* Use regular HTML img tag to avoid Next.js Image optimization issues */}
-            <img 
-              src={preview} 
-              alt="Preview" 
+            <img
+              src={preview}
+              alt="Preview"
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover"
@@ -137,7 +158,7 @@ export default function ImageUploadField({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={acceptAttr}
             onChange={handleFileChange}
             disabled={disabled || uploading}
             className="hidden"
@@ -166,7 +187,7 @@ export default function ImageUploadField({
 
         {error && <p className="text-sm text-red-500">{error}</p>}
         <p className="text-xs text-muted-foreground">
-          {Math.round(maxSize / 1024 / 1024)}MB max • JPG, PNG, WebP
+          {limitMb} MB max • {IMAGE_FORMAT_LABEL}
         </p>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>

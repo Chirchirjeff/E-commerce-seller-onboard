@@ -17,6 +17,7 @@ import { useCategories } from '@/hooks/use-shop'
 import { apiClient } from '@/lib/api-client'
 import { Loader2, Upload, X, ImagePlus } from 'lucide-react'
 import { RichDescriptionEditor, type DescriptionBlock } from '@/components/products/LazyRichDescriptionEditor'
+import { validateImageFile, MAX_IMAGE_BYTES } from '@/lib/upload-validation'
 
 // Description mode: 'plain' = textarea, 'rich' = block editor (text + tables + images)
 type DescriptionMode = 'plain' | 'rich'
@@ -70,6 +71,19 @@ export default function NewProductPage() {
     // Enforce cap
     const remaining = MAX_IMAGES - images.length
     const toAdd = selected.slice(0, remaining)
+
+    // Client-side validation — rejects wrong type or oversized files before
+    // any network request.  Collect all errors so the user sees them at once.
+    const validationErrors: string[] = []
+    for (const file of toAdd) {
+      const err = validateImageFile(file, MAX_IMAGE_BYTES)
+      if (err) validationErrors.push(err.message)
+    }
+    if (validationErrors.length > 0) {
+      setUploadError(validationErrors.join(' '))
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
 
     // Show local previews immediately
     const previews = toAdd.map((file) => ({
@@ -417,7 +431,7 @@ export default function NewProductPage() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                   multiple
                   className="hidden"
                   onChange={handleFileChange}

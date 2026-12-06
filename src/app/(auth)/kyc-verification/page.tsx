@@ -12,6 +12,7 @@ import { Upload, Loader2, AlertCircle } from 'lucide-react'
 import { apiClient, getFriendlyError } from '@/lib/api-client'
 import { KYCGuard } from '@/components/auth/KYCGuard'
 import { PhoneInput, validateKenyanPhone } from '@/components/ui/phone-input'
+import { validateKycFile, KYC_FORMAT_LABEL, MAX_KYC_BYTES } from '@/lib/upload-validation'
 
 function KYCVerificationForm() {
   const router = useRouter()
@@ -37,6 +38,17 @@ function KYCVerificationForm() {
       setError(phoneError)
       setIsLoading(false)
       return
+    }
+
+    // Client-side file validation — catches wrong type and oversized files
+    // before the network round-trip.  The server re-validates everything.
+    if (formData.idFile) {
+      const idErr = validateKycFile(formData.idFile)
+      if (idErr) { setError(`Government ID: ${idErr.message}`); setIsLoading(false); return }
+    }
+    if (formData.businessLicense) {
+      const licErr = validateKycFile(formData.businessLicense)
+      if (licErr) { setError(`Business License: ${licErr.message}`); setIsLoading(false); return }
     }
 
     const form = new FormData()
@@ -161,12 +173,14 @@ function KYCVerificationForm() {
               id="idFile"
               type="file"
               required
-              accept=".pdf,.jpg,.jpeg,.png"
+              accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
               onChange={(e) => setFormData({ ...formData, idFile: e.target.files?.[0] || null })}
               disabled={isLoading}
               className="pt-1.5"
             />
-            <p className="text-xs text-muted-foreground">Accepted formats: PDF, JPG, PNG (Max 5MB)</p>
+            <p className="text-xs text-muted-foreground">
+              Accepted formats: {KYC_FORMAT_LABEL} (Max {Math.round(MAX_KYC_BYTES / 1024 / 1024)} MB)
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -175,12 +189,14 @@ function KYCVerificationForm() {
               id="businessLicense"
               type="file"
               required
-              accept=".pdf,.jpg,.jpeg,.png"
+              accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
               onChange={(e) => setFormData({ ...formData, businessLicense: e.target.files?.[0] || null })}
               disabled={isLoading}
               className="pt-1.5"
             />
-            <p className="text-xs text-muted-foreground">Accepted formats: PDF, JPG, PNG (Max 5MB)</p>
+            <p className="text-xs text-muted-foreground">
+              Accepted formats: {KYC_FORMAT_LABEL} (Max {Math.round(MAX_KYC_BYTES / 1024 / 1024)} MB)
+            </p>
           </div>
 
           <div className="p-3 bg-muted rounded-lg">
