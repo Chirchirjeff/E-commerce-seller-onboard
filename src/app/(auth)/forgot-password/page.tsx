@@ -200,20 +200,16 @@ function ForgotPasswordFlow() {
         : 'Choose a new password for your account.'
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-      </div>
+    <div className="w-full">
 
-      <Card className="w-full max-w-md relative z-10 shadow-2xl border-primary/10">
+      <Card className="w-full border-0 bg-transparent shadow-none hover:shadow-none">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-foreground">
               {step === 'code' ? <MailCheck className="h-8 w-8" /> : <KeyRound className="h-8 w-8" />}
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">
+          <CardTitle className="font-serif text-3xl font-semibold tracking-tight">
             {step === 'password' ? 'Set a new password' : 'Reset your password'}
           </CardTitle>
           <CardDescription className="break-words">{description}</CardDescription>

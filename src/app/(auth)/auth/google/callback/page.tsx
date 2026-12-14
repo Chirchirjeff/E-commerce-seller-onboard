@@ -42,7 +42,7 @@ function GoogleCallbackContent() {
 
   return (
     <div className="flex flex-col items-center justify-center gap-4">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-foreground">
         <Store className="h-8 w-8" />
       </div>
       <div className="flex items-center gap-3 text-muted-foreground">

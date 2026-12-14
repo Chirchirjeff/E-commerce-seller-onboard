@@ -529,8 +529,8 @@ const STRATEGIES: StrategyDef[] = [
     label: 'New Arrivals',
     description: 'Products you listed recently — great for keeping buyers updated on fresh stock.',
     icon: <Clock className="h-4 w-4" />,
-    iconBg: 'bg-purple-500/10',
-    iconColor: 'text-purple-500',
+    iconBg: 'bg-primary/10',
+    iconColor: 'text-primary',
     fields: [
       {
         key: 'windowDays',

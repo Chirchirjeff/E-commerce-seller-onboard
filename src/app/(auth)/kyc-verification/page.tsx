@@ -76,7 +76,7 @@ function KYCVerificationForm() {
   }
 
   return (
-    <Card className="shadow-2xl border-primary/10">
+    <Card className="border-0 bg-transparent shadow-none hover:shadow-none">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-4">
             <Image
@@ -96,7 +96,7 @@ function KYCVerificationForm() {
               priority
             />
           </div>
-        <CardTitle className="text-2xl font-bold tracking-tight">Seller Verification</CardTitle>
+        <CardTitle className="font-serif text-3xl font-semibold tracking-tight">Seller Verification</CardTitle>
         <CardDescription>
           Please verify your identity and business details before you can start selling.
           This process is required by law and helps maintain a safe marketplace.

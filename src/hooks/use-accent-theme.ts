@@ -39,7 +39,7 @@ export type AccentName =
   | 'slate'
 
 export const ACCENT_STORAGE_KEY = 'seller-accent'
-export const DEFAULT_ACCENT: AccentName = 'purple'
+export const DEFAULT_ACCENT: AccentName = 'orange'
 
 /** All available accents with display metadata */
 export const ACCENT_PALETTES: {
@@ -49,11 +49,11 @@ export const ACCENT_PALETTES: {
   swatch: string
   swatchDark: string
 }[] = [
+  { name: 'orange', label: 'Quza orange', swatch: '#cf540a', swatchDark: '#fda13f' },
   { name: 'purple', label: 'Purple',  swatch: '#7847e8', swatchDark: '#ab8ffb' },
   { name: 'blue',   label: 'Blue',    swatch: '#3b82f6', swatchDark: '#60a5fa' },
   { name: 'violet', label: 'Violet',  swatch: '#7c3aed', swatchDark: '#8b5cf6' },
   { name: 'rose',   label: 'Rose',    swatch: '#e11d48', swatchDark: '#fb7185' },
-  { name: 'orange', label: 'Orange',  swatch: '#f97316', swatchDark: '#fb923c' },
   { name: 'amber',  label: 'Amber',   swatch: '#f59e0b', swatchDark: '#fbbf24' },
   { name: 'green',  label: 'Green',   swatch: '#16a34a', swatchDark: '#4ade80' },
   { name: 'teal',   label: 'Teal',    swatch: '#0d9488', swatchDark: '#2dd4bf' },

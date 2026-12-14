@@ -89,7 +89,7 @@ export default function ProductsPage() {
                 <p className="text-sm text-muted-foreground">Total Products</p>
                 {isLoading ? <Skeleton className="mt-1 h-8 w-12" /> : <p className="text-2xl font-bold">{(products?.length ?? 0)}</p>}
               </div>
-              <div className="rounded-lg bg-purple-500/10 p-3 text-purple-500">
+              <div className="rounded-lg bg-primary/10 p-3 text-primary">
                 <Package className="h-5 w-5" />
               </div>
             </div>

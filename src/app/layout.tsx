@@ -5,11 +5,22 @@
 
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { ThemeProvider } from '@/components/ui/theme-provider'
 import { Providers } from './providers'
 
 const inter = Inter({ subsets: ['latin'] })
+
+// Self-hosted (no network needed at build time). Used for headings on the
+// marketing and sign-in pages via the `font-serif` utility.
+const sourceSerif = localFont({
+  src: './fonts/SourceSerif4.woff2',
+  weight: '400 700',
+  display: 'swap',
+  variable: '--font-serif',
+  adjustFontFallback: 'Times New Roman',
+})
 
 export const metadata: Metadata = {
   title: {
@@ -31,7 +42,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className} suppressHydrationWarning>
+      <body className={`${inter.className} ${sourceSerif.variable}`} suppressHydrationWarning>
         <ThemeProvider>
           <Providers>
             {children}

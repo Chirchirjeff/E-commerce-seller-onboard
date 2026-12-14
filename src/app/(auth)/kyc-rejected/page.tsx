@@ -15,7 +15,7 @@ function KYCRejectedContent() {
   const router = useRouter()
 
   return (
-    <Card className="shadow-2xl border-destructive/20">
+    <Card className="border-0 bg-transparent shadow-none hover:shadow-none">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-4">
           <Image
@@ -35,7 +35,7 @@ function KYCRejectedContent() {
             priority
           />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight text-destructive">
+        <CardTitle className="font-serif text-3xl font-semibold tracking-tight text-destructive">
           Verification Rejected
         </CardTitle>
         <CardDescription>

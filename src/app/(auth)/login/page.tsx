@@ -204,13 +204,9 @@ function LoginFlow() {
 
   // ── Render ──────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-      </div>
+    <div className="w-full">
 
-      <Card className="w-full max-w-md relative z-10 shadow-2xl border-primary/10">
+      <Card className="w-full border-0 bg-transparent shadow-none hover:shadow-none">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-5">
             <Image
@@ -234,19 +230,19 @@ function LoginFlow() {
           {step === 'otp' ? (
             <>
               <div className="flex justify-center mb-2">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-foreground">
                   <MailCheck className="h-7 w-7" />
                 </div>
               </div>
-              <CardTitle className="text-2xl font-bold tracking-tight">Check your email</CardTitle>
+              <CardTitle className="font-serif text-3xl font-semibold tracking-tight">Check your email</CardTitle>
               <CardDescription className="break-words">
                 Enter the 6-digit code sent to <strong>{normalizedEmail}</strong>
               </CardDescription>
             </>
           ) : (
             <>
-              <CardTitle className="text-2xl font-bold tracking-tight">Welcome Back</CardTitle>
-              <CardDescription>Sign in to manage your shop</CardDescription>
+              <CardTitle className="font-serif text-3xl font-semibold tracking-tight">Sign in</CardTitle>
+              <CardDescription>Manage your shop, orders and payouts.</CardDescription>
             </>
           )}
         </CardHeader>

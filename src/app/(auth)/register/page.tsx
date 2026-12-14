@@ -94,15 +94,15 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
-        <Card className="w-full max-w-md relative z-10 shadow-2xl border-success/20">
+      <div className="w-full">
+        <Card className="w-full border-0 bg-transparent shadow-none hover:shadow-none">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-success/10 text-success">
                 <CheckCircle2 className="h-10 w-10" />
               </div>
             </div>
-            <CardTitle className="text-2xl font-bold">Registration Successful!</CardTitle>
+            <CardTitle className="font-serif text-3xl font-semibold tracking-tight">Registration Successful!</CardTitle>
             <CardDescription>
               Your account has been created. Complete your KYC verification to
               activate your seller account and access the dashboard.
@@ -119,13 +119,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-      </div>
+    <div className="w-full">
 
-      <Card className="w-full max-w-md relative z-10 shadow-2xl border-primary/10">
+      <Card className="w-full border-0 bg-transparent shadow-none hover:shadow-none">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
             <Image
@@ -145,7 +141,7 @@ export default function RegisterPage() {
               priority
             />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">Create Account</CardTitle>
+          <CardTitle className="font-serif text-3xl font-semibold tracking-tight">Create Account</CardTitle>
           <CardDescription>
             Register as a seller and start selling
           </CardDescription>

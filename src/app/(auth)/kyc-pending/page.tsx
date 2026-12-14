@@ -11,7 +11,7 @@ import { KYCGuard } from '@/components/auth/KYCGuard'
 
 function KYCPendingContent() {
   return (
-    <Card className="shadow-2xl border-primary/10">
+    <Card className="border-0 bg-transparent shadow-none hover:shadow-none">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-4">
           <Image
@@ -31,7 +31,7 @@ function KYCPendingContent() {
             priority
           />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight">Verification Pending</CardTitle>
+        <CardTitle className="font-serif text-3xl font-semibold tracking-tight">Verification Pending</CardTitle>
         <CardDescription>
           Your KYC documents are being reviewed by our team
         </CardDescription>
