@@ -63,6 +63,18 @@ function formatDate(iso: string): string {
   }).format(new Date(iso))
 }
 
+/**
+ * Public URL of the logo. Email clients fetch images over the internet, so a
+ * localhost app URL falls back to the deployed seller site.
+ */
+function emailLogoUrl(): string {
+  const configured = process.env.EMAIL_LOGO_BASE_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? ''
+  const base = /^https?:\/\/(?!localhost|127\.0\.0\.1)/.test(configured)
+    ? configured.replace(/\/+$/, '')
+    : 'https://sellers.quzaurban.com'
+  return `${base}/brand/QU_navbar_light_mode_black_wheels_256w.png`
+}
+
 function buildHtml(p: NotifyPayload, orderUrl: string): string {
   const name      = escapeHtml(p.sellerName)
   const buyer     = escapeHtml(p.buyerName)
@@ -71,12 +83,18 @@ function buildHtml(p: NotifyPayload, orderUrl: string): string {
   const amount    = escapeHtml(formatKes(p.total))
   const dateStr   = escapeHtml(formatDate(p.orderedAt))
   const link      = escapeHtml(orderUrl)
+  const logo      = escapeHtml(emailLogoUrl())
 
   return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:32px 16px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b">
   <main style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08)">
+
+    <!-- Logo -->
+    <div style="padding:20px 32px 16px;background:#ffffff">
+      <img src="${logo}" alt="Quzaurban" width="88" height="64" style="display:block;border:0;outline:none;width:88px;height:64px">
+    </div>
 
     <!-- Header -->
     <div style="background:#cf540a;padding:24px 32px">
