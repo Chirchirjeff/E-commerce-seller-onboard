@@ -82,19 +82,6 @@
    for both :root (light) and .dark.
    ============================================================ */
 
-/* ── Purple ── */
-[data-accent="purple"] {
-  --primary: 258.3 77.8% 59.4%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 258.3 77.8% 59.4%;
-}
-.dark[data-accent="purple"],
-.dark [data-accent="purple"] {
-  --primary: 255.6 93.1% 77.3%;
-  --primary-foreground: 258.5 60% 14%;
-  --ring: 255.6 93.1% 77.3%;
-}
-
 /* ── Blue ── */
 [data-accent="blue"] {
   --primary: 221.2 83.2% 53.3%;

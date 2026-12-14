@@ -4,7 +4,7 @@
  * useAccentTheme — manages the seller's chosen accent colour.
  *
  * How it works:
- *   • The accent name is stored in localStorage under 'seller-accent'.
+ *   • The accent name is stored in localStorage under ACCENT_STORAGE_KEY.
  *   • On every call it ensures document.documentElement has the matching
  *     data-accent attribute, which activates the CSS variable overrides
  *     defined in globals.css.
@@ -18,7 +18,6 @@ import * as React from 'react'
 
 export type AccentName =
   | 'blue'
-  | 'purple'
   | 'violet'
   | 'rose'
   | 'orange'
@@ -38,7 +37,10 @@ export type AccentName =
   | 'mocha'
   | 'slate'
 
-export const ACCENT_STORAGE_KEY = 'seller-accent'
+// v2: the key was renamed when the brand colour moved from purple to the logo's
+// orange, so accents saved under the old brand are dropped and every browser
+// starts on the new default once.
+export const ACCENT_STORAGE_KEY = 'seller-accent-v2'
 export const DEFAULT_ACCENT: AccentName = 'orange'
 
 /** All available accents with display metadata */
@@ -50,7 +52,6 @@ export const ACCENT_PALETTES: {
   swatchDark: string
 }[] = [
   { name: 'orange', label: 'Quza orange', swatch: '#cf540a', swatchDark: '#fda13f' },
-  { name: 'purple', label: 'Purple',  swatch: '#7847e8', swatchDark: '#ab8ffb' },
   { name: 'blue',   label: 'Blue',    swatch: '#3b82f6', swatchDark: '#60a5fa' },
   { name: 'violet', label: 'Violet',  swatch: '#7c3aed', swatchDark: '#8b5cf6' },
   { name: 'rose',   label: 'Rose',    swatch: '#e11d48', swatchDark: '#fb7185' },
