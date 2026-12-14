@@ -1,17 +1,17 @@
 'use client'
 
 /*
- * useAccentTheme — manages the seller's chosen accent colour.
+ * useAccentTheme — manages a seller's chosen accent colour.
  *
  * How it works:
- *   • The accent name is stored in localStorage under ACCENT_STORAGE_KEY.
- *   • On every call it ensures document.documentElement has the matching
- *     data-accent attribute, which activates the CSS variable overrides
- *     defined in globals.css.
- *   • Reading from localStorage happens synchronously inside a useEffect
- *     (client-only) so there is no SSR mismatch.
- *   • The ThemeProvider calls applyAccent() directly before React hydrates
- *     via an inline <script> to eliminate the first-paint flash.
+ *   • The accent belongs to one seller's dashboard. It is stored in
+ *     localStorage under `${ACCENT_STORAGE_KEY}:<seller id>`, so two sellers
+ *     using the same browser each keep their own colour.
+ *   • It only takes effect after sign-in: the dashboard layout calls
+ *     useSellerAccent(), which sets data-accent on <html> while the dashboard
+ *     is mounted and removes it again on sign-out or navigation away.
+ *   • The landing page and the sign-in / register / KYC pages never set
+ *     data-accent, so they always show the Quzaurban brand colour from :root.
  */
 
 import * as React from 'react'
@@ -37,9 +37,7 @@ export type AccentName =
   | 'mocha'
   | 'slate'
 
-// v2: the key was renamed when the brand colour moved from purple to the logo's
-// orange, so accents saved under the old brand are dropped and every browser
-// starts on the new default once.
+// Prefix only — the seller's id is appended (see accentKey).
 export const ACCENT_STORAGE_KEY = 'seller-accent-v2'
 export const DEFAULT_ACCENT: AccentName = 'orange'
 
@@ -72,41 +70,95 @@ export const ACCENT_PALETTES: {
   { name: 'slate',  label: 'Slate',   swatch: '#64748b', swatchDark: '#94a3b8' },
 ]
 
-/** Apply an accent immediately — safe to call outside React (e.g. in a script tag) */
+/**
+ * Id of the signed-in seller, or null when nobody is signed in.
+ * Read from the access token, falling back to the cached profile.
+ */
+export function getCurrentSellerId(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const token = sessionStorage.getItem('access_token')
+    if (!token) return null
+
+    // The token's subject is the seller's user id and is there from the first
+    // dashboard render; the cached profile is only a fallback.
+    const payload = token.split('.')[1]
+    if (payload) {
+      const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
+      const id = json?.sub ?? json?.id ?? json?.userId
+      if (id) return String(id)
+    }
+
+    const raw = sessionStorage.getItem('user')
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      const id = (parsed?.user ?? parsed)?.id
+      if (id) return String(id)
+    }
+  } catch {
+    /* unreadable session — treat as signed out */
+  }
+  return null
+}
+
+function accentKey(sellerId: string) {
+  return `${ACCENT_STORAGE_KEY}:${sellerId}`
+}
+
+/** Put an accent on the page. Only the signed-in dashboard should call this. */
 export function applyAccent(name: AccentName) {
   if (typeof document === 'undefined') return
   document.documentElement.setAttribute('data-accent', name)
 }
 
-/** Read the stored accent (falls back to default if nothing saved) */
+/** Back to the brand colour (public pages, signed-out state). */
+export function clearAccent() {
+  if (typeof document === 'undefined') return
+  document.documentElement.removeAttribute('data-accent')
+}
+
+/** The signed-in seller's saved accent (default when none saved or signed out) */
 export function readStoredAccent(): AccentName {
-  if (typeof window === 'undefined') return DEFAULT_ACCENT
-  const stored = localStorage.getItem(ACCENT_STORAGE_KEY)
+  const sellerId = getCurrentSellerId()
+  if (!sellerId) return DEFAULT_ACCENT
+  const stored = localStorage.getItem(accentKey(sellerId))
   return ACCENT_PALETTES.some((p) => p.name === stored)
     ? (stored as AccentName)
     : DEFAULT_ACCENT
 }
 
-/** Persist and apply an accent */
+/** Persist an accent for the signed-in seller and apply it */
 export function saveAccent(name: AccentName) {
-  if (typeof window === 'undefined') return
-  localStorage.setItem(ACCENT_STORAGE_KEY, name)
+  const sellerId = getCurrentSellerId()
+  if (!sellerId) return
+  localStorage.setItem(accentKey(sellerId), name)
   applyAccent(name)
 }
 
 // ---------------------------------------------------------------------------
-// React hook
+// React hooks
 // ---------------------------------------------------------------------------
 
+/**
+ * Mount once in the dashboard layout. Applies the signed-in seller's accent
+ * while the dashboard is on screen and removes it when the layout unmounts
+ * (sign-out, or going back to the landing / sign-in pages).
+ */
+export function useSellerAccent() {
+  React.useEffect(() => {
+    if (!getCurrentSellerId()) return
+    applyAccent(readStoredAccent())
+    return clearAccent
+  }, [])
+}
+
+/** For the Settings page: the current accent and a setter. */
 export function useAccentTheme() {
   const [accent, setAccentState] = React.useState<AccentName>(DEFAULT_ACCENT)
   const [mounted, setMounted] = React.useState(false)
 
-  // Read stored value on mount and apply it
   React.useEffect(() => {
-    const stored = readStoredAccent()
-    setAccentState(stored)
-    applyAccent(stored)
+    setAccentState(readStoredAccent())
     setMounted(true)
   }, [])
 

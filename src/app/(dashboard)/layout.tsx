@@ -7,6 +7,7 @@ import { PageHeaderSkeleton, StatCardSkeleton } from '@/components/shared/skelet
 import { apiClient } from '@/lib/api-client'
 import { MainLayout } from '@/components/layout/main-layout'
 import { NotificationProvider } from '@/context/notifications'
+import { useSellerAccent } from '@/hooks/use-accent-theme'
 
 // How long the cached KYC status is trusted before we re-validate with the API.
 // 5 minutes is generous — status changes are driven by admin review, not
@@ -34,6 +35,9 @@ export default function DashboardLayout({
   // Start as 'checking' — never render children until we know the outcome.
   // 'allowed' | 'denied' | 'checking'
   const [state, setState] = React.useState<'checking' | 'allowed' | 'denied'>('checking')
+
+  // The seller's own accent colour applies only here, after sign-in.
+  useSellerAccent()
 
   React.useEffect(() => {
     let cancelled = false
