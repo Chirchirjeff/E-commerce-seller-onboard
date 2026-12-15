@@ -363,3 +363,59 @@
   --viz-good: #0ca30c;
   --viz-bad: #e66767;
 }
+
+/* ── Legal documents (/legal/*) ───────────────────────────────────────────── */
+.legal-prose {
+  @apply text-[15px] leading-7;
+}
+.legal-prose h2 {
+  @apply mt-10 mb-3 scroll-mt-24 text-xl font-semibold;
+}
+.legal-prose h3 {
+  @apply mt-6 mb-2 scroll-mt-24 text-base font-semibold;
+}
+.legal-prose h4 {
+  @apply mt-4 mb-2 text-sm font-semibold;
+}
+.legal-prose p {
+  @apply my-3;
+}
+.legal-prose ul {
+  @apply my-3 list-disc space-y-1.5 pl-6;
+}
+.legal-prose ol {
+  @apply my-3 list-decimal space-y-1.5 pl-6;
+}
+.legal-prose li > ul,
+.legal-prose li > ol {
+  @apply my-1.5;
+}
+.legal-prose a {
+  @apply text-primary underline underline-offset-2;
+  overflow-wrap: anywhere;
+}
+.legal-prose blockquote {
+  @apply my-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-1 text-sm text-amber-900;
+}
+.dark .legal-prose blockquote {
+  @apply border-amber-500/40 bg-amber-500/10 text-amber-200;
+}
+.legal-prose hr {
+  @apply my-8 border-border;
+}
+.legal-prose code {
+  @apply rounded bg-muted px-1 py-0.5 text-[13px];
+  overflow-wrap: anywhere;
+}
+.legal-prose .legal-table {
+  @apply my-4 overflow-x-auto rounded-md border;
+}
+.legal-prose table {
+  @apply w-full border-collapse text-left text-sm;
+}
+.legal-prose th {
+  @apply bg-muted px-3 py-2 align-top font-semibold;
+}
+.legal-prose td {
+  @apply border-t px-3 py-2 align-top;
+}

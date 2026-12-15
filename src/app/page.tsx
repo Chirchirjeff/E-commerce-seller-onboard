@@ -376,7 +376,7 @@ export default function LandingPage() {
       {/* ── Footer ─────────────────────────────────────────────────── */}
       <footer className="border-t">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="grid gap-10 sm:grid-cols-[1.5fr_1fr_1fr]">
+          <div className="grid gap-10 sm:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div>
               <p className="font-semibold">Quzaurban for sellers</p>
               <p className="mt-2 max-w-xs text-sm text-muted-foreground">
@@ -396,6 +396,15 @@ export default function LandingPage() {
               <ul className="mt-3 space-y-2 text-muted-foreground">
                 <li><Link href="/register" className="hover:text-foreground">Register</Link></li>
                 <li><Link href="/login" className="hover:text-foreground">Sign in</Link></li>
+              </ul>
+            </div>
+            <div className="text-sm">
+              <p className="font-semibold">Legal</p>
+              <ul className="mt-3 space-y-2 text-muted-foreground">
+                <li><Link href="/legal/seller-agreement" className="hover:text-foreground">Seller Agreement</Link></li>
+                <li><Link href="/legal/general-terms" className="hover:text-foreground">Terms of Use</Link></li>
+                <li><Link href="/legal/privacy-policy" className="hover:text-foreground">Privacy Policy</Link></li>
+                <li><Link href="/legal" className="hover:text-foreground">All policies</Link></li>
               </ul>
             </div>
           </div>

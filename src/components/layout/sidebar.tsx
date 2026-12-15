@@ -17,6 +17,7 @@ import {
   X,
   Tag,
   Layers,
+  Scale,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -29,6 +30,7 @@ const routes = [
   { label: 'Orders', icon: ShoppingCart, href: '/orders' },
   { label: 'Analytics', icon: TrendingUp, href: '/analytics' },
   { label: 'Settings', icon: Settings, href: '/settings' },
+  { label: 'Agreement & Policies', icon: Scale, href: '/legal' },
 ]
 
 interface SidebarProps {

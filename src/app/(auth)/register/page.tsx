@@ -18,6 +18,8 @@ import { Label } from '@/components/ui/label'
 import { apiClient, getFriendlyError } from '@/lib/api-client'
 import { PhoneInput, validateKenyanPhone } from '@/components/ui/phone-input'
 import { cn } from '@/lib/utils'
+import { LegalAcceptanceCheckbox } from '@/components/legal/legal-acceptance-checkbox'
+import { buildLegalAcceptance } from '@/lib/legal'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'
 
@@ -28,6 +30,8 @@ function handleGoogleSignIn() {
 export default function RegisterPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = React.useState(false)
+  const [acceptedTerms, setAcceptedTerms] = React.useState(false)
+  const [termsError, setTermsError] = React.useState<string | null>(null)
   const [error, setError] = React.useState('')
   const [success, setSuccess] = React.useState(false)
   const [formData, setFormData] = React.useState({
@@ -70,6 +74,12 @@ export default function RegisterPage() {
       return
     }
 
+    if (!acceptedTerms) {
+      setTermsError('Please tick the box to accept the Seller Agreement and terms.')
+      setIsLoading(false)
+      return
+    }
+
     try {
       const response = await apiClient.post('/auth/register', {
         name: formData.name,
@@ -77,6 +87,7 @@ export default function RegisterPage() {
         password: formData.password,
         phone: formData.phone,
         role: 'seller', // This would be handled by backend
+        legal: buildLegalAcceptance('SELLER_ONBOARDING'),
       })
 
       setSuccess(true)
@@ -210,6 +221,14 @@ export default function RegisterPage() {
               />
             </div>
 
+            <LegalAcceptanceCheckbox
+              id="register-terms"
+              checked={acceptedTerms}
+              disabled={isLoading}
+              onChange={(value) => { setAcceptedTerms(value); setTermsError(null) }}
+              error={termsError}
+            />
+
             {error && (
               <div className="rounded-md bg-red-500/10 p-3 text-sm text-red-500 flex items-start gap-2">
                 <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
@@ -254,6 +273,11 @@ export default function RegisterPage() {
               </svg>
               Sign up with Google
             </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              If you sign up with Google, you will be asked to accept the{' '}
+              <Link href="/legal/seller-agreement" target="_blank" className="text-primary hover:underline">Seller Agreement</Link>{' '}
+              before you continue.
+            </p>
 
             <p className="text-sm text-center text-muted-foreground">
               Already have an account?{' '}
