@@ -149,7 +149,7 @@ function LoginFlow() {
       if (token) {
         clearAuthSession()
         sessionStorage.setItem('access_token', token)
-        document.cookie = `access_token=${token}; path=/; SameSite=Lax;`
+        document.cookie = `access_token=${token}; path=/; SameSite=Lax;${window.location.protocol === 'https:' ? ' Secure;' : ''}`
         router.replace('/verify')
       } else {
         setError('Unable to sign in. Please try again.')

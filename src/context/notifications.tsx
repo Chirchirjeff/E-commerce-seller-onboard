@@ -84,37 +84,13 @@ const NotificationContext = React.createContext<NotificationContextValue>({
 const POLL_INTERVAL_MS = 30_000 // 30 seconds
 
 // ---------------------------------------------------------------------------
-// Email helper (fire-and-forget)
+// Sale emails
 // ---------------------------------------------------------------------------
-
-async function sendSaleEmail(
-  notification: SaleNotification,
-  sellerEmail: string,
-  sellerName: string,
-  token: string,
-) {
-  try {
-    await fetch('/api/notify-seller', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        sellerEmail,
-        sellerName,
-        orderNumber:  notification.orderNumber,
-        buyerName:    notification.buyerName,
-        productNames: notification.productNames,
-        total:        notification.total,
-        orderedAt:    notification.createdAt,
-        orderId:      notification.id,
-      }),
-    })
-  } catch {
-    // Silently ignore — in-app notification is already visible
-  }
-}
+// The "New sale" email is sent by the API when a payment is confirmed
+// (E-commerce-backend, MpesaService.settle). It used to be triggered from this
+// browser through /api/notify-seller, which meant no email unless a dashboard
+// tab was open, duplicates with several tabs, and an email route that anyone
+// could call. That route has been removed; this context only drives the bell.
 
 // ---------------------------------------------------------------------------
 // Provider
@@ -128,26 +104,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   // never stale — we never need to recreate it.
   const seenIdsRef    = React.useRef<Set<string>>(new Set())
   const isFirstRef    = React.useRef(true)   // true until first poll completes
-  const sellerRef     = React.useRef<{ email: string; name: string } | null>(null)
 
   // Stable poll function — created once, uses only refs (no state closures)
   const poll = React.useCallback(async () => {
     const token = sessionStorage.getItem('access_token')
     if (!token) return
-
-    // Lazily fetch seller info once
-    if (!sellerRef.current) {
-      try {
-        const { data } = await apiClient.get('/auth/me')
-        const u = data?.user ?? data
-        sellerRef.current = {
-          email: u?.email ?? '',
-          name:  u?.name  ?? 'Seller',
-        }
-      } catch {
-        sellerRef.current = { email: '', name: 'Seller' }
-      }
-    }
 
     let orders: Array<{
       id: string
@@ -221,11 +182,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       }
 
       newNotifs.push(notif)
-
-      // Fire sale email (non-blocking)
-      if (sellerRef.current?.email) {
-        sendSaleEmail(notif, sellerRef.current.email, sellerRef.current.name, token)
-      }
     }
 
     if (newNotifs.length > 0) {

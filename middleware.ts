@@ -21,6 +21,9 @@ export function middleware(request: NextRequest) {
                           pathname.startsWith('/analytics') ||
                           pathname.startsWith('/orders') ||
                           pathname.startsWith('/products') ||
+                          pathname.startsWith('/collections') ||
+                          pathname.startsWith('/categories') ||
+                          pathname.startsWith('/settings') ||
                           pathname.startsWith('/shop')
 
   // If no token and trying to access protected route → redirect to login

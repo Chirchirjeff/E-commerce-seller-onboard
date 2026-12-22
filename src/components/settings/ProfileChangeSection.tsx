@@ -547,7 +547,7 @@ function ChangeDialog({
 function storeNewSession(token: string, newEmail: string) {
   if (typeof window === 'undefined') return
   sessionStorage.setItem('access_token', token)
-  document.cookie = `access_token=${token}; path=/; SameSite=Lax;`
+  document.cookie = `access_token=${token}; path=/; SameSite=Lax;${window.location.protocol === 'https:' ? ' Secure;' : ''}`
   try {
     const user = JSON.parse(sessionStorage.getItem('user') ?? 'null')
     if (user) sessionStorage.setItem('user', JSON.stringify({ ...user, email: newEmail }))

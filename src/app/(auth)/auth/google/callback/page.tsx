@@ -34,7 +34,7 @@ function GoogleCallbackContent() {
     // the email/password login in login/page.tsx.
     clearAuthSession()
     sessionStorage.setItem('access_token', token)
-    document.cookie = `access_token=${token}; path=/; SameSite=Lax;`
+    document.cookie = `access_token=${token}; path=/; SameSite=Lax;${window.location.protocol === 'https:' ? ' Secure;' : ''}`
 
     // /verify checks KYC status and routes the seller appropriately.
     router.replace('/verify')

@@ -1,22 +1,24 @@
 import type { NextConfig } from 'next'
 
+const isDev = process.env.NODE_ENV === 'development'
+
 const nextConfig: NextConfig = {
   images: {
-    // Allow all remote patterns for development
     remotePatterns: [
       {
         protocol: 'https',
         hostname: '**',
       },
-      {
-        protocol: 'http',
-        hostname: '**',
-      },
+      // Plain-http image hosts (the local API on localhost:4000) are a
+      // development convenience only.
+      ...(isDev ? [{ protocol: 'http' as const, hostname: '**' }] : []),
     ],
-    // Allow local IP addresses for development (required for localhost:4000 uploads)
-    dangerouslyAllowLocalIP: true,
+    // Letting the image optimizer fetch from local/private IP addresses is
+    // needed for localhost uploads in development. In production it would let
+    // anyone make this server request internal addresses, so it is off there.
+    dangerouslyAllowLocalIP: isDev,
     // Disable Image Optimization for local development to avoid localhost issues
-    unoptimized: process.env.NODE_ENV === 'development',
+    unoptimized: isDev,
   },
   reactStrictMode: true,
   // swcMinify is removed - it's now enabled by default in Next.js 14+
