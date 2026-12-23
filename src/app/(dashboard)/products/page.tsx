@@ -23,7 +23,8 @@ const ProductEditModal = dynamic(
 )
 import { useProducts, useDeleteProduct } from '@/hooks/use-products'
 import { formatCurrency } from '@/lib/utils'
-import { Package, Plus, Filter, Download, Eye, Pencil, Trash2, Lock } from 'lucide-react'
+import { Package, Plus, Filter, Download, Eye, Pencil, Trash2, Lock, Share2 } from 'lucide-react'
+import { ProductShareDialog } from '@/components/products/ProductShareDialog'
 import { useCanDeleteProduct } from '@/hooks/use-products'
 
 // Low stock threshold — items at or below this are flagged as low stock
@@ -36,6 +37,7 @@ export default function ProductsPage() {
   const [isEditModalOpen, setIsEditModalOpen] = React.useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false)
   const [productToDelete, setProductToDelete] = React.useState<any | null>(null)
+  const [productToShare, setProductToShare] = React.useState<{ id: string; name: string } | null>(null)
 
   // Derive stock stats from the real product list
   const inStock = products?.filter((p: any) => p.stockQuantity > LOW_STOCK_THRESHOLD).length ?? 0
@@ -139,6 +141,24 @@ export default function ProductsPage() {
           },
           { key: 'stockQuantity', label: 'Stock' },
           {
+            key: 'id',
+            label: 'Share',
+            render: (_value, row) => (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setProductToShare(row)
+                }}
+                aria-label={`Share ${row.name}`}
+              >
+                <Share2 className="mr-1.5 h-4 w-4" />
+                Share
+              </Button>
+            ),
+          },
+          {
             key: 'status',
             label: 'Status',
             render: (value, row) => {
@@ -186,6 +206,15 @@ export default function ProductsPage() {
           product={editingProduct}
         />
       )}
+
+      {/* Share a single product */}
+      <ProductShareDialog
+        product={productToShare}
+        open={!!productToShare}
+        onOpenChange={(open) => {
+          if (!open) setProductToShare(null)
+        }}
+      />
 
       {/* Delete Confirmation Dialog */}
       {isDeleteDialogOpen && productToDelete && (
