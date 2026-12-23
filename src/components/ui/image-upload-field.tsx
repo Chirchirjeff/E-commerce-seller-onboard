@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Upload, X, Loader2 } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { CoverPhotoPreview } from '@/components/shop/cover-photo-preview'
+import { CoverCropDialog } from '@/components/shop/cover-crop-dialog'
 import {
   validateImageFile,
   MAX_IMAGE_BYTES,
@@ -30,7 +31,10 @@ interface ImageUploadFieldProps {
   acceptedFormats?: string[]
   /** Optional helper text shown under the field (e.g. recommended dimensions). */
   description?: React.ReactNode
-  /** 'square' (default) thumbnail, or 'cover' — a 4:1 banner preview matching the storefront. */
+  /**
+   * 'square' (default) thumbnail, or 'cover' — a 3:1 banner preview matching
+   * the storefront. Cover images are cropped to that shape before upload.
+   */
   previewVariant?: 'square' | 'cover'
 }
 
@@ -48,6 +52,8 @@ export default function ImageUploadField({
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState(value)
+  // Cover photos only: the picked image waiting to be framed in the cropper.
+  const [imageToCrop, setImageToCrop] = useState<HTMLImageElement | null>(null)
 
   const uploadFile = async (file: File): Promise<string> => {
     // Client-side guard: catches wrong type and oversized files instantly
@@ -63,10 +69,7 @@ export default function ImageUploadField({
     return data.files[0]
   }
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
+  const uploadAndShow = async (file: File) => {
     setError(null)
     setUploading(true)
 
@@ -84,9 +87,46 @@ export default function ImageUploadField({
       setPreview(value)
     } finally {
       setUploading(false)
-      // Reset so the same file can be re-selected after an error
-      if (fileInputRef.current) fileInputRef.current.value = ''
     }
+  }
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    // Reset so the same file can be re-selected after an error or a cancelled crop
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    if (!file) return
+
+    if (previewVariant === 'cover') {
+      const validationError = validateImageFile(file, maxSize)
+      if (validationError) {
+        setError(validationError.message)
+        return
+      }
+      setError(null)
+      // Open the cropper so the cover is saved at the storefront's 3:1 shape.
+      const image = new Image()
+      image.onload = () => setImageToCrop(image)
+      // The browser cannot display this format (e.g. HEIC outside Safari), so
+      // it cannot be cropped here: upload it as it is.
+      image.onerror = () => {
+        URL.revokeObjectURL(image.src)
+        void uploadAndShow(file)
+      }
+      image.src = URL.createObjectURL(file)
+      return
+    }
+
+    await uploadAndShow(file)
+  }
+
+  const closeCropper = () => {
+    if (imageToCrop) URL.revokeObjectURL(imageToCrop.src)
+    setImageToCrop(null)
+  }
+
+  const handleCropped = (blob: Blob) => {
+    closeCropper()
+    void uploadAndShow(new File([blob], 'shop-cover.jpg', { type: 'image/jpeg' }))
   }
 
   const handleRemove = () => {
@@ -191,6 +231,8 @@ export default function ImageUploadField({
         </p>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
+
+      <CoverCropDialog image={imageToCrop} onCancel={closeCropper} onCropped={handleCropped} />
     </div>
   )
 }

@@ -11,6 +11,7 @@ import { useShop, useUpdateShop } from '@/hooks/use-shop'
 import { Store, Loader2, CheckCircle2 } from 'lucide-react'
 import ImageUploadField from '@/components/ui/image-upload-field'
 import { CoverPhotoPreview } from '@/components/shop/cover-photo-preview'
+import { COVER_SIZE_LABEL } from '@/lib/shop-cover'
 import ShopLinksManager from '@/components/shop/ShopLinksManager'
 import { ShopLinksAnalyticsSkeleton, ShopSkeleton } from '@/components/shared/page-skeletons'
 
@@ -132,7 +133,7 @@ export default function ShopPage() {
                       onChange={(url) => setFormData({ ...formData, coverPhoto: url })}
                       disabled={!isEditing}
                       previewVariant="cover"
-                      description="Recommended: a wide image, at least 1600 × 600 px. The whole image is always shown; empty space is filled with a blurred copy."
+                      description={`Best size: ${COVER_SIZE_LABEL} (3:1), landscape. After you pick a photo you can position it; buyers see exactly what you frame, on phones and computers alike.`}
                     />
                   </>
                 )}
